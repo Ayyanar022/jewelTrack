@@ -199,9 +199,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Mobile Slide-Over Drawer (< 1024px) */}
       <aside
-        className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar-dark z-50 flex flex-col shadow-2xl lg:hidden transform transition-transform duration-300 ease-out select-none ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar-dark z-50 flex flex-col shadow-2xl lg:hidden transform transition-transform duration-300 ease-out select-none ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         {/* Drawer Brand Header */}
         <div className="flex items-center justify-between border-b border-gold/15 h-14 px-4 flex-shrink-0">
@@ -240,15 +239,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-white truncate">{user.name}</div>
               <span
-                className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded border inline-block mt-0.5 ${
-                  user.role === 'SUPER_ADMIN'
-                    ? 'bg-gold/15 text-gold border-gold/30'
-                    : user.role === 'SHOP_OWNER'
+                className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded border inline-block mt-0.5 ${user.role === 'SUPER_ADMIN'
+                  ? 'bg-gold/15 text-gold border-gold/30'
+                  : user.role === 'SHOP_OWNER'
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
                     : user.role === 'MANAGER'
-                    ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
-                    : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                }`}
+                      ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                      : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                  }`}
               >
                 {user.role?.replace('_', ' ')}
               </span>
@@ -290,11 +288,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-sidebar-active text-gold-text shadow-xs'
-                    : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                }`}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive
+                  ? 'bg-sidebar-active text-gold-text shadow-xs'
+                  : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                  }`}
               >
                 <span className="text-base flex-shrink-0">{item.icon}</span>
                 <span className="flex-1 flex items-center justify-between font-medium">
@@ -315,9 +312,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <button
                 type="button"
                 onClick={() => setManagementOpen(!managementOpen)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
-                  isManagementActive ? 'bg-sidebar-active/50 text-gold-text' : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                }`}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${isManagementActive ? 'bg-sidebar-active/50 text-gold-text' : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <Briefcase className="w-4 h-4 flex-shrink-0" />
@@ -340,11 +336,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         key={sub.href}
                         href={sub.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                          isSubActive
-                            ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
-                            : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
-                        }`}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${isSubActive
+                          ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
+                          : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
+                          }`}
                       >
                         <span>{sub.icon}</span>
                         <span className="flex-1 flex items-center justify-between">
@@ -369,9 +364,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <button
                 type="button"
                 onClick={() => setSettingsOpen(!settingsOpen)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
-                  isSettingsActive ? 'bg-sidebar-active/50 text-gold-text' : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                }`}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${isSettingsActive ? 'bg-sidebar-active/50 text-gold-text' : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <Settings className="w-4 h-4 flex-shrink-0" />
@@ -395,11 +389,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         key={sub.href}
                         href={sub.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                          isSubActive
-                            ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
-                            : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
-                        }`}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${isSubActive
+                          ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
+                          : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
+                          }`}
                       >
                         <span>{sub.icon}</span>
                         <span>{sub.label}</span>
@@ -493,8 +486,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 key={item.href}
                 href={item.href}
                 className={`flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${isActive
-                    ? 'bg-sidebar-active text-gold-text shadow-xs'
-                    : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                  ? 'bg-sidebar-active text-gold-text shadow-xs'
+                  : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
                   }`}
                 title={collapsed ? item.label : undefined}
               >
@@ -519,11 +512,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {collapsed ? (
                 <Link
                   href="/dashboard/loan"
-                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${
-                    isManagementActive
-                      ? 'bg-sidebar-active text-gold-text shadow-xs'
-                      : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                  }`}
+                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${isManagementActive
+                    ? 'bg-sidebar-active text-gold-text shadow-xs'
+                    : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                    }`}
                   title="Management"
                 >
                   <Briefcase className="w-5 h-5 flex-shrink-0" />
@@ -533,11 +525,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <button
                     type="button"
                     onClick={() => setManagementOpen(!managementOpen)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                      isManagementActive
-                        ? 'bg-sidebar-active/50 text-gold-text'
-                        : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                    }`}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${isManagementActive
+                      ? 'bg-sidebar-active/50 text-gold-text'
+                      : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Briefcase className="w-4 h-4 flex-shrink-0" />
@@ -560,11 +551,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                           <Link
                             key={sub.href}
                             href={sub.href}
-                            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                              isSubActive
-                                ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
-                                : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
-                            }`}
+                            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${isSubActive
+                              ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
+                              : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
+                              }`}
                           >
                             <span className="text-xs">{sub.icon}</span>
                             <span className="whitespace-nowrap overflow-hidden flex-1 flex items-center justify-between">
@@ -591,11 +581,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {collapsed ? (
                 <Link
                   href="/dashboard/settings"
-                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${
-                    isSettingsActive
-                      ? 'bg-sidebar-active text-gold-text shadow-xs'
-                      : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                  }`}
+                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${isSettingsActive
+                    ? 'bg-sidebar-active text-gold-text shadow-xs'
+                    : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                    }`}
                   title="Settings & Setup"
                 >
                   <Settings className="w-5 h-5 flex-shrink-0" />
@@ -605,11 +594,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(!settingsOpen)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                      isSettingsActive
-                        ? 'bg-sidebar-active/50 text-gold-text'
-                        : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
-                    }`}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${isSettingsActive
+                      ? 'bg-sidebar-active/50 text-gold-text'
+                      : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <Settings className="w-4 h-4 flex-shrink-0" />
@@ -633,11 +621,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                           <Link
                             key={sub.href}
                             href={sub.href}
-                            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                              isSubActive
-                                ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
-                                : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
-                            }`}
+                            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${isSubActive
+                              ? 'bg-sidebar-active text-gold-text font-bold shadow-xs'
+                              : 'text-slate-300 hover:bg-sidebar-active/50 hover:text-gold-text'
+                              }`}
                           >
                             <span className="text-xs">{sub.icon}</span>
                             <span className="whitespace-nowrap overflow-hidden">{sub.label}</span>
@@ -789,12 +776,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <span className="font-semibold text-slate-800 text-xs sm:text-sm max-w-[80px] sm:max-w-[120px] truncate">{user.name}</span>
                 <span
                   className={`hidden sm:inline text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${user.role === 'SUPER_ADMIN'
-                      ? 'bg-gold/15 text-gold border-gold/30'
-                      : user.role === 'SHOP_OWNER'
-                        ? 'bg-amber-50 text-amber-800 border-amber-200'
-                        : user.role === 'MANAGER'
-                          ? 'bg-purple-50 text-purple-800 border-purple-200'
-                          : 'bg-blue-50 text-blue-800 border-blue-200'
+                    ? 'bg-gold/15 text-gold border-gold/30'
+                    : user.role === 'SHOP_OWNER'
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : user.role === 'MANAGER'
+                        ? 'bg-purple-50 text-purple-800 border-purple-200'
+                        : 'bg-blue-50 text-blue-800 border-blue-200'
                     }`}
                 >
                   {user.role?.replace('_', ' ')}

@@ -23,8 +23,9 @@ export default function PendingPayments() {
       'Bill Number': row.bill_number,
       'Customer Name': row.customer_name,
       'Date': row.created_at ? row.created_at.split('T')[0] : '—',
-      'Payable Amount (₹)': row.payableAmount,
-      'Paid Amount (₹)': row.paidAmount || (row.payableAmount - row.pendingAmount),
+      'Gross Bill (₹)': row.payableAmount,
+      'Old Gold Credit (₹)': Number(row.oldGoldAmount || 0),
+      'Paid Amount (₹)': Number(row.paidAmount || 0),
       'Pending Balance (₹)': row.pendingAmount,
     }));
     exportToExcel(exportData, 'JewelTrack_Pending_Payments', 'Pending Dues');
@@ -35,7 +36,9 @@ export default function PendingPayments() {
       'Bill Number': row.bill_number,
       'Customer Name': row.customer_name,
       'Date': row.created_at ? row.created_at.split('T')[0] : '—',
-      'Payable Amount (₹)': row.payableAmount,
+      'Gross Bill (₹)': row.payableAmount,
+      'Old Gold Credit (₹)': Number(row.oldGoldAmount || 0),
+      'Paid Amount (₹)': Number(row.paidAmount || 0),
       'Pending Balance (₹)': row.pendingAmount,
     }));
     exportToCsv(exportData, 'JewelTrack_Pending_Payments');
@@ -170,10 +173,15 @@ export default function PendingPayments() {
                     <div className="bg-slate-50 rounded-lg p-1.5">
                       <span className="text-[10px] text-slate-500 block">Payable</span>
                       <span className="font-mono font-semibold text-slate-800">{INRFormat(row.payableAmount || 0)}</span>
+                      {Number(row.oldGoldAmount || 0) > 0 && (
+                        <span className="block text-[9px] text-amber-800 font-semibold">
+                          - {INRFormat(row.oldGoldAmount)} Old Gold
+                        </span>
+                      )}
                     </div>
                     <div className="bg-emerald-50/70 border border-emerald-100 rounded-lg p-1.5">
                       <span className="text-[10px] text-emerald-800 block">Paid</span>
-                      <span className="font-mono font-bold text-emerald-800">{INRFormat((row.payableAmount || 0) - (row.pendingAmount || 0))}</span>
+                      <span className="font-mono font-bold text-emerald-800">{INRFormat(Number(row.paidAmount || 0))}</span>
                     </div>
                   </div>
 
@@ -218,10 +226,15 @@ export default function PendingPayments() {
                         {row.customer_name}
                       </td>
                       <td className="px-4 py-2.5 text-right text-xs sm:text-sm font-medium font-mono text-slate-700">
-                        {INRFormat(row.payableAmount || 0)}
+                        <div>{INRFormat(row.payableAmount || 0)}</div>
+                        {Number(row.oldGoldAmount || 0) > 0 && (
+                          <div className="text-[10px] text-amber-800 font-semibold">
+                            Old Gold: -{INRFormat(row.oldGoldAmount)}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-2.5 text-right text-xs sm:text-sm font-bold font-mono text-emerald-700">
-                        {INRFormat((row.payableAmount || 0) - (row.pendingAmount || 0))}
+                        {INRFormat(Number(row.paidAmount || 0))}
                       </td>
                       <td className="px-4 py-2.5 text-right text-xs sm:text-sm font-black font-mono text-rose-800">
                         {INRFormat(row.pendingAmount || 0)}

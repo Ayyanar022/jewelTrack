@@ -131,7 +131,9 @@ export default function RepayLoanModal({ loan, open, onOpenChange }: RepayLoanMo
             </div>
             <div className="flex justify-between items-center">
               <span className="text-slate-600 font-medium">
-                Accrued Interest ({loan.months_elapsed} Mo / {loan.days_elapsed}d):
+                {loan.months_elapsed === 1 && (loan.days_elapsed ?? 0) < 30
+                  ? `1st Cycle Min. Interest (1 Mo / ${loan.days_elapsed ?? 0}d):`
+                  : `Accrued Interest (${loan.months_elapsed} Mo / ${loan.days_elapsed}d):`}
               </span>
               <span className="font-black font-mono text-rose-700 text-xs sm:text-base">
                 ₹{loan.pending_interest?.toLocaleString('en-IN')}

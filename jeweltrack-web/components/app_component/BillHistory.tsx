@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/axios';
+import BillTemplate from './BillTemplate';
 import {
   Eye,
   History,
@@ -32,6 +33,27 @@ export default function BillHistory({ newBill, history, activeTab }: Params) {
   const [period, setPeriod] = useState<string>('ALL');
   const [page, setPage] = useState<number>(1);
   const [limit, setLimit] = useState<number>(10);
+  const [printingBill, setPrintingBill] = useState<any | null>(null);
+
+  const { data: shopProfile } = useQuery({
+    queryKey: ['shop-profile'],
+    queryFn: () => api.get('/settings/shop-profile').then((r) => r.data),
+    staleTime: Infinity,
+  });
+
+  useEffect(() => {
+    if (!printingBill) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const rafId = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        window.print();
+      }, 100);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (timer) clearTimeout(timer);
+    };
+  }, [printingBill]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['bill-history', search, page, limit, period],
@@ -229,7 +251,7 @@ export default function BillHistory({ newBill, history, activeTab }: Params) {
                       </button>
                     </Link>
                     <button
-                      onClick={() => window.open(`/print/${bill.id}`, '_blank')}
+                      onClick={() => setPrintingBill({ ...bill })}
                       className="h-7 px-2.5 rounded-lg border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-100 text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer shrink-0"
                     >
                       <Printer size={13} />
@@ -402,7 +424,7 @@ export default function BillHistory({ newBill, history, activeTab }: Params) {
                         </Link>
 
                         <button
-                          onClick={() => window.open(`/print/${bill.id}`, '_blank')}
+                          onClick={() => setPrintingBill({ ...bill })}
                           className="p-2 rounded-lg border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                           title="Print invoice"
                         >
@@ -475,6 +497,12 @@ export default function BillHistory({ newBill, history, activeTab }: Params) {
           </div>
         </div>
       </div>
+
+      {printingBill && (
+        <div id="printable-bill-invoice" className="fixed -left-[9999px] top-0 print:static print:left-0 bg-white">
+          <BillTemplate data={printingBill} shop={shopProfile} />
+        </div>
+      )}
     </div>
   );
 }

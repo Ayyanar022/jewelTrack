@@ -180,7 +180,9 @@ export default function RatePage() {
                 <Label className="text-xs sm:text-sm font-medium text-slate-700">Silver Rate (₹/g) *</Label>
                 <Input
                   type="number"
-                  placeholder="e.g. 95"
+                  step="any"
+                  min={0}
+                  placeholder="e.g. 99.50"
                   value={form.rate_silver}
                   onChange={(e) => setForm({ ...form, rate_silver: e.target.value })}
                   className="h-10 text-sm sm:text-base font-semibold text-slate-900"

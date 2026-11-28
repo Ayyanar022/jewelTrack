@@ -33,6 +33,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { use, useState } from 'react';
 import { toast } from 'sonner';
+import BillTemplate from '@/components/app_component/BillTemplate';
 
 function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -63,6 +64,13 @@ function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) 
   const { data: billDetail, isLoading, error } = useQuery({
     queryKey: ['bill-detail-payment-entry', resolvedParams.id],
     queryFn: async () => api.get(`/bill/bill-detail-payment-entry/${resolvedParams.id}`).then((r) => r.data),
+  });
+
+  // Fetch shop profile for in-page invoice printing
+  const { data: shopProfile } = useQuery({
+    queryKey: ['shop-profile'],
+    queryFn: () => api.get('/settings/shop-profile').then((r) => r.data),
+    staleTime: Infinity,
   });
 
   // Calculate total paid amount
@@ -250,7 +258,7 @@ function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) 
 
           <Button
             variant="outline"
-            onClick={() => window.open(`/print/${billDetail.id}`, '_blank')}
+            onClick={() => window.print()}
             className="flex-1 sm:flex-none border-slate-300 text-slate-800 hover:bg-slate-100 font-bold text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-slate-700" />
@@ -396,7 +404,10 @@ function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) 
                 <div>
                   <span className="text-slate-400 block font-medium">Wastage/MC</span>
                   <strong className="font-mono text-slate-700">
-                    {item.wastage ? `${item.wastage}%` : '0%'} · ₹{Number(item.making_charge || 0).toLocaleString('en-IN')}
+                    {Number(item.wastage || 0) > 0
+                      ? `${item.net_weight > 0 ? `${parseFloat(((Number(item.wastage) / Number(item.net_weight)) * 100).toFixed(2))}% ` : ''}(${item.wastage}g)`
+                      : '0g'}{' '}
+                    · ₹{Number(item.making_charge || 0).toLocaleString('en-IN')}
                   </strong>
                 </div>
                 <div>
@@ -451,7 +462,16 @@ function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) 
                     {item.net_weight}g
                   </td>
                   <td className="px-3 py-2 text-right border border-slate-200 font-mono text-slate-700">
-                    {item.wastage ? `${item.wastage}%` : '—'}
+                    {Number(item.wastage || 0) > 0 ? (
+                      <span>
+                        {item.net_weight > 0
+                          ? `${parseFloat(((Number(item.wastage) / Number(item.net_weight)) * 100).toFixed(2))}% `
+                          : ''}
+                        <span className="text-slate-500 text-xs">({item.wastage}g)</span>
+                      </span>
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right border border-slate-200 font-mono text-slate-700">
                     ₹ {Number(item.making_charge || 0).toLocaleString('en-IN')}
@@ -732,6 +752,11 @@ function BillDetailPageContent({ params }: { params: Promise<{ id: string }> }) 
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Hidden Printable Invoice (Visible only during @media print) */}
+      <div id="printable-bill-invoice" className="fixed -left-[9999px] top-0 print:static print:left-0 bg-white">
+        <BillTemplate data={billDetail} shop={shopProfile} />
+      </div>
     </div>
   );
 }

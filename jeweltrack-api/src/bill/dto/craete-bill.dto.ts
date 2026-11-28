@@ -75,10 +75,10 @@ export class OldGoldEntryDto{
       @IsNotEmpty()
       item_name! : string
 
-      @ApiProperty({example:"22k"})
+      @ApiPropertyOptional({example:"22k"})
+      @IsOptional()
       @IsString()
-      @IsNotEmpty()
-     purity! : string
+      purity?: string
 
       @ApiProperty({example:"8.09"})
       @IsNotEmpty()

@@ -1,17 +1,41 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/axios';
 import { Badge } from '@/components/ui/badge';
 import { Eye, Printer, ShoppingBag, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import BillTemplate from '@/components/app_component/BillTemplate';
 
 export default function Purchase({ id }: { id: string }) {
+  const [printingBill, setPrintingBill] = useState<any | null>(null);
+
   const { data: bills = [], isLoading } = useQuery({
     queryKey: ['CustomerBill', id],
     queryFn: async () => api.get(`/customer/purchase/${id}`).then((r) => r.data),
     enabled: !!id,
   });
+
+  const { data: shopProfile } = useQuery({
+    queryKey: ['shop-profile'],
+    queryFn: () => api.get('/settings/shop-profile').then((r) => r.data),
+    staleTime: Infinity,
+  });
+
+  useEffect(() => {
+    if (!printingBill) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const rafId = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        window.print();
+      }, 100);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (timer) clearTimeout(timer);
+    };
+  }, [printingBill]);
 
   if (isLoading) {
     return (
@@ -91,7 +115,7 @@ export default function Purchase({ id }: { id: string }) {
                   <span>View</span>
                 </Link>
                 <button
-                  onClick={() => window.open(`/print/${b.id}`, '_blank')}
+                  onClick={() => setPrintingBill({ ...b })}
                   className="h-7 w-7 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
                   title="Print Invoice"
                 >
@@ -159,7 +183,7 @@ export default function Purchase({ id }: { id: string }) {
                       <Eye className="w-3.5 h-3.5" />
                     </Link>
                     <button
-                      onClick={() => window.open(`/print/${b.id}`, '_blank')}
+                      onClick={() => setPrintingBill({ ...b })}
                       className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                       title="Print Tax Invoice"
                     >
@@ -172,6 +196,12 @@ export default function Purchase({ id }: { id: string }) {
           </tbody>
         </table>
       </div>
+
+      {printingBill && (
+        <div id="printable-bill-invoice" className="fixed -left-[9999px] top-0 print:static print:left-0 bg-white">
+          <BillTemplate data={printingBill} shop={shopProfile} />
+        </div>
+      )}
     </div>
   );
 }

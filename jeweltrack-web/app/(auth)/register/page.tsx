@@ -34,23 +34,14 @@ export default function RegisterPage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const trialDays = trialPolicy?.trial_days ?? 14;
+  const trialDays = trialPolicy?.trial_days ?? 60;
   const trialPlan = trialPolicy?.trial_plan || 'PRO';
-
-  const formatName = (text: string) => {
-    if (!text) return '';
-    return text
-      .trim()
-      .split(/\s+/)
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-      .join(' ');
-  };
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: typeof form) =>
       api.post('/auth/register', {
-        name: formatName(data.name),
-        owner_name: formatName(data.owner_name),
+        name: data.name.trim(),
+        owner_name: data.owner_name.trim(),
         phone: data.phone.trim(),
         password: data.password,
       }),

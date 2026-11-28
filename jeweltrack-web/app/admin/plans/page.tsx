@@ -37,7 +37,7 @@ export default function AdminPlansPage() {
   });
 
   // Fetch Global Default Trial Days
-  const { data: trialDays = 14 } = useQuery<number>({
+  const { data: trialDays = 60 } = useQuery<number>({
     queryKey: ['admin-trial-days'],
     queryFn: async () => {
       const res = await api.get('/subscription/config/trial-days');

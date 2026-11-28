@@ -176,6 +176,24 @@ html {
     background: white !important;
   }
 
+  body:has(#printable-bill-invoice) * {
+    visibility: hidden;
+  }
+  #printable-bill-invoice,
+  #printable-bill-invoice * {
+    visibility: visible;
+  }
+  #printable-bill-invoice {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+    z-index: 9999;
+  }
+
   .print-page {
     width: 210mm;
     height: 148mm;

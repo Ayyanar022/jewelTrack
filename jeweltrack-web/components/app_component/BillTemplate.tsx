@@ -19,9 +19,9 @@ type BillData = {
 };
 
 type ShopProfile = {
-  shop_name: string;
-  address: string;
-  phone: string;
+  shop_name?: string;
+  address?: string;
+  phone?: string;
   whatsapp?: string;
   email?: string;
   gstin?: string;
@@ -36,12 +36,13 @@ export default function BillTemplate({
   shop,
 }: {
   data: BillData;
-  shop: ShopProfile;
+  shop?: ShopProfile | null;
 }) {
-  const logoSrc = shop.logo_url ? `${API_BASE}${shop.logo_url}` : null;
+  const safeShop: ShopProfile = shop || { shop_name: "Jewellery Showroom" };
+  const logoSrc = safeShop.logo_url ? `${API_BASE}${safeShop.logo_url}` : null;
 
   return (
-    <div className="w-[210mm] h-[148mm] p-4 text-[12px] font-sans text-gray-800">
+    <div className="w-[210mm] h-[148mm] p-4 text-[12px] font-sans text-gray-800 bg-white">
 
       {/* HEADER */}
       <div className="flex items-center justify-between border-b-2 border-gray-800 pb-2">
@@ -50,26 +51,26 @@ export default function BillTemplate({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logoSrc}
-              alt={shop.shop_name}
+              alt={safeShop.shop_name || "Shop Logo"}
               className="w-14 h-14 object-cover rounded border"
             />
           )}
           <div>
             <h2 className="text-lg font-bold uppercase tracking-wide">
-              {shop.shop_name}
+              {safeShop.shop_name || "Jewellery Showroom"}
             </h2>
-            <p className="text-[11px] text-gray-600">{shop.address}</p>
+            {safeShop.address && <p className="text-[11px] text-gray-600">{safeShop.address}</p>}
             <p className="text-[11px] text-gray-600">
-              Ph: {shop.phone}
-              {shop.whatsapp && shop.whatsapp !== shop.phone ? ` | WhatsApp: ${shop.whatsapp}` : ""}
-              {shop.email ? ` | ${shop.email}` : ""}
+              {safeShop.phone ? `Ph: ${safeShop.phone}` : ""}
+              {safeShop.whatsapp && safeShop.whatsapp !== safeShop.phone ? ` | WhatsApp: ${safeShop.whatsapp}` : ""}
+              {safeShop.email ? ` | ${safeShop.email}` : ""}
             </p>
           </div>
         </div>
 
-        {shop.gstin && (
+        {safeShop.gstin && (
           <div className="text-right text-[11px]">
-            <p><b>GSTIN:</b> {shop.gstin}</p>
+            <p><b>GSTIN:</b> {safeShop.gstin}</p>
           </div>
         )}
       </div>
@@ -77,9 +78,9 @@ export default function BillTemplate({
       {/* BILL INFO */}
       <div className="flex justify-between mt-2 text-xs">
         <div>
-          <p><b>Customer:</b> {data.customer.name}</p>
-          <p><b>Phone:</b> {data.customer.phone}</p>
-          {data.customer.village && <p><b>Place:</b> {data.customer.village}</p>}
+          <p><b>Customer:</b> {data.customer?.name || "Walk-in Customer"}</p>
+          {data.customer?.phone && <p><b>Phone:</b> {data.customer.phone}</p>}
+          {data.customer?.village && <p><b>Place:</b> {data.customer.village}</p>}
         </div>
 
         <div className="text-right">
@@ -183,8 +184,8 @@ export default function BillTemplate({
 
       {/* FOOTER */}
       <div className="w-full text-center text-[10px] border mt-2 p-2">
-        {shop.terms_conditions && (
-          <p className="mb-1 text-gray-600">{shop.terms_conditions}</p>
+        {safeShop.terms_conditions && (
+          <p className="mb-1 text-gray-600">{safeShop.terms_conditions}</p>
         )}
         <p>Thank you! Visit Again 🙏</p>
       </div>

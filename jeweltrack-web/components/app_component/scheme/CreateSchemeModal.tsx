@@ -252,8 +252,8 @@ export default function CreateSchemeModal({
                 </div>
 
                 {isCustomerDropdownOpen && (
-                  <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
-                    <div className="p-2 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                  <div className="mt-1.5 bg-white border border-slate-200 rounded-xl shadow-sm max-h-48 overflow-y-auto">
+                    <div className="p-2 border-b border-slate-100 flex items-center justify-between bg-slate-50 sticky top-0">
                       <span className="text-xs font-bold text-slate-600">Select Customer</span>
                       <Button
                         type="button"
@@ -329,7 +329,7 @@ export default function CreateSchemeModal({
                     />
                   </div>
                   <div className="col-span-2">
-                    <Label className="text-[11px] text-slate-600 font-bold">Village / City</Label>
+                    <Label className="text-[11px] text-slate-600 font-bold">Village / City (Optional)</Label>
                     <Input
                       placeholder="e.g. Madurai"
                       value={newCustomerForm.village}

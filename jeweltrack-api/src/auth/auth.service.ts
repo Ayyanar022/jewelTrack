@@ -27,11 +27,11 @@ export class AuthService {
         // 2. Hash password
         const hashPassword = await bcrypt.hash(dto.password, 10);
 
-        // 3. Get trial duration from PlatformConfig (default 14 days)
+        // 3. Get trial duration from PlatformConfig (default 60 days)
         const trialConfig = await this.prisma.platformConfig.findUnique({
             where: { key: 'DEFAULT_TRIAL_DAYS' }
         });
-        const trialDays = trialConfig ? parseInt(trialConfig.value, 10) || 14 : 14;
+        const trialDays = trialConfig ? parseInt(trialConfig.value, 10) || 60 : 60;
 
         // 4. Find default trial plan (read from PlatformConfig, default to PRO)
         const trialPlanConfig = await this.prisma.platformConfig.findUnique({

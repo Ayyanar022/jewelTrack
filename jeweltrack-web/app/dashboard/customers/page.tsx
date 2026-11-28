@@ -241,7 +241,7 @@ export default function CustomersPage() {
               </div>
 
               <div className="space-y-1 sm:space-y-1.5">
-                <Label className="text-xs sm:text-sm font-bold text-slate-800">Village / Town</Label>
+                <Label className="text-xs sm:text-sm font-bold text-slate-800">Village / Town (Optional)</Label>
                 <Input
                   placeholder="e.g. Salem, Erode"
                   value={form.village}

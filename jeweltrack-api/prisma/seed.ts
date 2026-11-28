@@ -87,11 +87,11 @@ async function main() {
     update: {},
     create: {
       key: 'DEFAULT_TRIAL_DAYS',
-      value: '14',
+      value: '60',
       description: 'Default free trial duration in days for newly registered shops',
     },
   });
-  console.log('✓ Platform config seeded (DEFAULT_TRIAL_DAYS = 14 ');
+  console.log('✓ Platform config seeded (DEFAULT_TRIAL_DAYS = 60)');
 
   // 2. Create Super Admin User
   const adminPhone = '9999999999';

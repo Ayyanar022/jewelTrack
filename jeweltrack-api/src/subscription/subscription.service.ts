@@ -327,7 +327,7 @@ export class SubscriptionService {
     const config = await this.prisma.platformConfig.findUnique({
       where: { key: 'DEFAULT_TRIAL_DAYS' },
     });
-    return config ? parseInt(config.value, 10) || 14 : 14;
+    return config ? parseInt(config.value, 10) || 60 : 60;
   }
 
   async updateTrialDays(days: number) {

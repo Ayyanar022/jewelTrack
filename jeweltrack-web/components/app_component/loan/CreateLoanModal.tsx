@@ -382,7 +382,7 @@ export default function CreateLoanModal({ open, onOpenChange }: CreateLoanModalP
                     />
                   </div>
                   <div>
-                    <Label className="text-sm font-bold text-slate-800 block mb-1">Village / Town</Label>
+                    <Label className="text-sm font-bold text-slate-800 block mb-1">Village / Town (Optional)</Label>
                     <Input
                       placeholder="e.g. Salem"
                       value={newCustomerForm.village}

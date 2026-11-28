@@ -63,7 +63,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -80,8 +80,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       : pathname === item.href || pathname.startsWith(item.href + '/')
   );
 
-  const [managementOpen, setManagementOpen] = useState(isManagementActive);
-  const [settingsOpen, setSettingsOpen] = useState(isSettingsActive);
+  const [managementOpen, setManagementOpen] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(true);
 
   useEffect(() => {
     setMounted(true);
@@ -434,14 +434,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Desktop Sidebar - Visible on lg screens (>= 1024px) */}
       <aside
-        onMouseEnter={() => setCollapsed(false)}
-        onMouseLeave={() => setCollapsed(true)}
         className={`hidden lg:flex h-dvh bg-sidebar-dark flex-col transition-all duration-300 ${collapsed ? "w-16" : "w-56"
           } flex-shrink-0 select-none z-30 shadow-md`}
       >
         {/* Logo / Brand Header */}
         <div
-          className={`flex items-center border-b border-gold/10 h-14 flex-shrink-0 px-3.5 ${collapsed ? 'justify-center' : 'justify-between'
+          className={`flex items-center border-b border-gold/10 h-14 flex-shrink-0 ${collapsed ? 'justify-center px-1.5 gap-1' : 'justify-between px-3.5'
             }`}
         >
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden group">
@@ -465,15 +463,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           </Link>
 
-          {!collapsed && (
-            <button
-              onClick={() => setCollapsed(!collapsed)}
-              className="text-muted-foreground hover:text-gold-text text-base ml-auto cursor-pointer p-1 transition-colors"
-              title="Collapse sidebar"
-            >
-              ←
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setCollapsed(!collapsed)}
+            className="text-muted-foreground hover:text-gold-text text-base ml-auto cursor-pointer p-1 transition-colors"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? '→' : '←'}
+          </button>
         </div>
 
         {/* Navigation Items (Compact single-viewport fit) */}
@@ -510,16 +507,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {visibleManagementItems.length > 0 && (
             <div className="mt-0.5">
               {collapsed ? (
-                <Link
-                  href="/dashboard/loan"
-                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${isManagementActive
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollapsed(false);
+                    setManagementOpen(true);
+                  }}
+                  className={`w-full flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors cursor-pointer ${isManagementActive
                     ? 'bg-sidebar-active text-gold-text shadow-xs'
                     : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
                     }`}
-                  title="Management"
+                  title="Management (Loans, Inventory, Report)"
                 >
                   <Briefcase className="w-5 h-5 flex-shrink-0" />
-                </Link>
+                </button>
               ) : (
                 <>
                   <button
@@ -579,16 +580,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {visibleSettingsItems.length > 0 && (
             <div className="mt-0.5">
               {collapsed ? (
-                <Link
-                  href="/dashboard/settings"
-                  className={`flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors ${isSettingsActive
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollapsed(false);
+                    setSettingsOpen(true);
+                  }}
+                  className={`w-full flex items-center justify-center p-2 rounded-xl text-sm font-medium transition-colors cursor-pointer ${isSettingsActive
                     ? 'bg-sidebar-active text-gold-text shadow-xs'
                     : 'text-slate-300 hover:bg-sidebar-active/60 hover:text-gold-text'
                     }`}
-                  title="Settings & Setup"
+                  title="Settings & Setup (Categories, Staff, Shop)"
                 >
                   <Settings className="w-5 h-5 flex-shrink-0" />
-                </Link>
+                </button>
               ) : (
                 <>
                   <button

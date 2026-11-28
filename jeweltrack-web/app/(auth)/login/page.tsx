@@ -29,7 +29,7 @@ export default function LoginPage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const trialDays = trialPolicy?.trial_days ?? 14;
+  const trialDays = trialPolicy?.trial_days ?? 60;
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: typeof form) => api.post('/auth/login', data),

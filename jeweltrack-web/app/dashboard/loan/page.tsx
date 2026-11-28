@@ -306,12 +306,21 @@ export default function GoldLoanPage() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[9px] uppercase font-bold">Pending Interest</span>
+                        <span className="text-slate-400 block text-[9px] uppercase font-bold">
+                          {loan.months_elapsed === 1 && (loan.days_elapsed ?? 0) < 30
+                            ? '1st Cycle Min. Interest'
+                            : 'Pending Interest'}
+                        </span>
                         {isActive ? (
-                          <span className="font-mono font-black text-rose-700">
+                          <span
+                            className="font-mono font-black text-rose-700"
+                            title="Indian jeweller rule: minimum 1 month cycle interest applies from loan date"
+                          >
                             ₹{loan.pending_interest?.toLocaleString('en-IN')}{' '}
                             <span className="text-[9px] text-slate-500 font-sans font-bold">
-                              ({loan.months_elapsed}m)
+                              {loan.months_elapsed === 1 && (loan.days_elapsed ?? 0) < 30
+                                ? `(Min. 1m · ${loan.days_elapsed ?? 0}d)`
+                                : `(${loan.months_elapsed}m)`}
                             </span>
                           </span>
                         ) : (
@@ -464,9 +473,16 @@ export default function GoldLoanPage() {
                         {/* Accrued Interest */}
                         <td className="px-3.5 py-2 text-right w-32 border border-slate-200 font-mono text-xs">
                           {isActive ? (
-                            <div className="text-xs font-black text-rose-700">
+                            <div
+                              className="text-xs font-black text-rose-700"
+                              title="Indian jeweller rule: minimum 1 month cycle interest applies from loan date"
+                            >
                               ₹{loan.pending_interest?.toLocaleString('en-IN')}{' '}
-                              <span className="font-normal text-[10px] text-slate-600">({loan.months_elapsed} Mo)</span>
+                              <span className="font-normal text-[10px] text-slate-600">
+                                {loan.months_elapsed === 1 && (loan.days_elapsed ?? 0) < 30
+                                  ? `(Min. 1 Mo)`
+                                  : `(${loan.months_elapsed} Mo)`}
+                              </span>
                             </div>
                           ) : (
                             <span className="text-emerald-700 font-bold text-xs">Settled</span>

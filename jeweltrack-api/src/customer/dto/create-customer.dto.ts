@@ -14,10 +14,10 @@ export class CreateCustomerDto {
     @Matches(/^[0-9]{10}$/, { message: 'Phone must be a valid 10 digit number' })
     phone!:string;
 
-    @ApiProperty({ example: 'Erode' })
-     @IsNotEmpty()
+    @ApiPropertyOptional({ example: 'Erode' })
+    @IsOptional()
     @IsString()
-    village!:string
+    village?: string
 
     @ApiPropertyOptional({ example: '123 Main St, Erode' })
     @IsOptional()
@@ -39,10 +39,10 @@ export class UpdateCustomerDto {
     @Matches(/^[0-9]{10}$/, { message: 'Phone must be a valid 10 digit number' })
     phone!:string;
 
-    @ApiProperty({ example: 'Erode' })
-     @IsNotEmpty()
+    @ApiPropertyOptional({ example: 'Erode' })
+    @IsOptional()
     @IsString()
-    village!:string
+    village?: string
 
     @ApiPropertyOptional({ example: '123 Main St, Erode' })
     @IsOptional()

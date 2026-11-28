@@ -358,6 +358,7 @@ export class ReportsService {
                         created_at: Date;
                         payableAmount: number;
                         paidAmount: number;
+                        oldGoldAmount: number;
                         pendingAmount: number;
                     }[]
                     >`
@@ -368,33 +369,37 @@ export class ReportsService {
                         b.bill_number,
                         b.created_at,
                         b."payableAmount",
-
-                        COALESCE(SUM(bp.paid_amount), 0) AS "paidAmount",
-
-                        b."payableAmount" - COALESCE(SUM(bp.paid_amount), 0) AS "pendingAmount"
+                        COALESCE(p.totalPaid, 0) AS "paidAmount",
+                        COALESCE(og.totalOldGold, 0) AS "oldGoldAmount",
+                        GREATEST(0, b."payableAmount" - COALESCE(p.totalPaid, 0) - COALESCE(og.totalOldGold, 0)) AS "pendingAmount"
 
                     FROM "Bill" b
 
                     JOIN "Customer" cu
                         ON cu.id = b.customer_id
 
-                    LEFT JOIN "BillPaymentsEntry" bp
-                        ON bp.bill_id = b.id
+                    LEFT JOIN (
+                        SELECT
+                            bill_id,
+                            SUM(paid_amount) AS totalPaid
+                        FROM "BillPaymentsEntry"
+                        GROUP BY bill_id
+                    ) p
+                        ON p.bill_id = b.id
+
+                    LEFT JOIN (
+                        SELECT
+                            bill_id,
+                            SUM(amount) AS totalOldGold
+                        FROM "OldGoldEntry"
+                        GROUP BY bill_id
+                    ) og
+                        ON og.bill_id = b.id
 
                     WHERE
                         b.shop_id = ${shopId}
                         AND b.created_at BETWEEN ${from} AND ${to}
-
-                    GROUP BY
-                        b.id,
-                        cu.id,
-                        cu.name,
-                        b.bill_number,
-                        b.created_at,
-                        b."payableAmount"
-
-                    HAVING
-                        b."payableAmount" - COALESCE(SUM(bp.paid_amount),0) > 0
+                        AND (b."payableAmount" - COALESCE(p.totalPaid, 0) - COALESCE(og.totalOldGold, 0)) > 0
 
                     ORDER BY b.created_at DESC;
                     `;
@@ -462,65 +467,15 @@ export class ReportsService {
 
      
 
-        const tableData1 = await this.prisma.$queryRaw<
+        const tableData = await this.prisma.$queryRaw<
                     {
                         customer_id: string;
                         customer_name: string;
                         billCount :number;
-                        TotalPurchase: number;
+                        totalPurchase: number;
                         paidAmount: number;
+                        oldGoldAmount: number;
                         pendingAmount: number;
-                        created_at: Date;
-                    }[]
-                    >`
-                    SELECT
-                        b.id AS bill_id,
-                        cu.id AS customer_id,
-                        cu.name AS customer_name,
-                        b.bill_number,
-                        b.created_at,
-                        b."payableAmount",
-
-                        COALESCE(SUM(bp.paid_amount), 0) AS "paidAmount",
-
-                        b."payableAmount" - COALESCE(SUM(bp.paid_amount), 0) AS "pendingAmount"
-
-                    FROM "Bill" b
-
-                    JOIN "Customer" cu
-                        ON cu.id = b.customer_id
-
-                    LEFT JOIN "BillPaymentsEntry" bp
-                        ON bp.bill_id = b.id
-
-                    WHERE
-                        b.shop_id = ${shopId}
-                        AND b.created_at BETWEEN ${from} AND ${to}
-
-                    GROUP BY
-                        b.id,
-                        cu.id,
-                        cu.name,
-                        b.bill_number,
-                        b.created_at,
-                        b."payableAmount"
-
-                    HAVING
-                        b."payableAmount" - COALESCE(SUM(bp.paid_amount),0) > 0
-
-                    ORDER BY b.created_at DESC;
-                    `;
-
-
-                     const tableData = await this.prisma.$queryRaw<
-                    {
-                        customer_id: string;
-                        customer_name: string;
-                        billCount :number;
-                        TotalPurchase: number;
-                        paidAmount: number;
-                        pendingAmount: number;
-                        created_at: Date;
                     }[]
                     >`
                 SELECT
@@ -533,7 +488,9 @@ export class ReportsService {
 
                     COALESCE(SUM(p.totalPaid), 0) AS "paidAmount",
 
-                    SUM(b."payableAmount") - COALESCE(SUM(p.totalPaid), 0) AS "pendingAmount"
+                    COALESCE(SUM(og.totalOldGold), 0) AS "oldGoldAmount",
+
+                    SUM(GREATEST(0, b."payableAmount" - COALESCE(p.totalPaid, 0) - COALESCE(og.totalOldGold, 0))) AS "pendingAmount"
 
                 FROM "Customer" cu
 
@@ -548,6 +505,15 @@ export class ReportsService {
                     GROUP BY bill_id
                 ) p
                 ON p.bill_id = b.id
+
+                LEFT JOIN (
+                    SELECT
+                        bill_id,
+                        SUM(amount) AS totalOldGold
+                    FROM "OldGoldEntry"
+                    GROUP BY bill_id
+                ) og
+                ON og.bill_id = b.id
 
                 WHERE
                     b.shop_id = ${shopId}

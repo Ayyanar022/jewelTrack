@@ -293,7 +293,15 @@ export default function DashboardPage() {
           <>
             {/* Mobile View: High-Density Responsive Bill Cards (< sm) */}
             <div className="divide-y divide-slate-100 sm:hidden">
-              {billList.slice(0, 5).map((b: any) => (
+              {billList.slice(0, 5).map((b: any) => {
+                const totalPaid =
+                  b.billPaymentsEntry?.reduce((sum: number, p: any) => sum + Number(p.paid_amount || 0), 0) || 0;
+                const oldGoldCredit =
+                  b.oldGoldEntry?.reduce((sum: number, g: any) => sum + Number(g.amount || 0), 0) || 0;
+                const grossPayable = Number(b.payableAmount || b.total_amount || 0);
+                const pendingBalance = Math.max(0, Math.round(grossPayable - totalPaid - oldGoldCredit));
+
+                return (
                 <Link
                   key={b.id}
                   href={`/dashboard/billing/${b.id}`}
@@ -319,7 +327,11 @@ export default function DashboardPage() {
                   <div className="text-right shrink-0 flex items-center gap-2">
                     <div>
                       <div className="text-xs font-black font-mono text-slate-900">
-                        ₹{Number(b.payableAmount || b.total_amount || 0).toLocaleString('en-IN')}
+                        {pendingBalance <= 0 ? (
+                          <span className="text-emerald-700">Paid</span>
+                        ) : (
+                          `₹${pendingBalance.toLocaleString('en-IN')}`
+                        )}
                       </div>
                       <div className="text-[10px] text-slate-500 font-semibold">
                         {b.is_gst_bill ? 'GST Bill' : 'Estimate'}
@@ -328,7 +340,8 @@ export default function DashboardPage() {
                     <ChevronRight className="w-4 h-4 text-slate-400" />
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
 
             {/* Tablet & Desktop View: Table (>= sm) */}
@@ -345,7 +358,15 @@ export default function DashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {billList.slice(0, 5).map((b: any) => (
+                  {billList.slice(0, 5).map((b: any) => {
+                    const totalPaid =
+                      b.billPaymentsEntry?.reduce((sum: number, p: any) => sum + Number(p.paid_amount || 0), 0) || 0;
+                    const oldGoldCredit =
+                      b.oldGoldEntry?.reduce((sum: number, g: any) => sum + Number(g.amount || 0), 0) || 0;
+                    const grossPayable = Number(b.payableAmount || 0);
+                    const pendingBalance = Math.max(0, Math.round(grossPayable - totalPaid - oldGoldCredit));
+
+                    return (
                     <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 sm:px-5 py-3 font-mono font-bold text-slate-900">
                         {b.bill_number}
@@ -360,7 +381,13 @@ export default function DashboardPage() {
                         ₹{Number(b.total_amount || 0).toLocaleString('en-IN')}
                       </td>
                       <td className="px-4 sm:px-5 py-3 text-right font-mono font-black text-slate-900">
-                        ₹{Number(b.payableAmount || 0).toLocaleString('en-IN')}
+                        {pendingBalance <= 0 ? (
+                          <span className="inline-flex items-center text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            Paid
+                          </span>
+                        ) : (
+                          `₹${pendingBalance.toLocaleString('en-IN')}`
+                        )}
                       </td>
                       <td className="px-4 sm:px-5 py-3 text-center">
                         <Link
@@ -371,7 +398,8 @@ export default function DashboardPage() {
                         </Link>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

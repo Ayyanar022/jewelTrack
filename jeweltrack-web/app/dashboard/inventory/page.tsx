@@ -13,14 +13,38 @@ import Link from "next/link";
 import { toast } from "sonner";
 import LockedFeatureView from "@/components/app_component/common/LockedFeatureView";
 
+type PurityCode = "K22" | "K18" | "K24" | "S925" | "S999";
+
 interface EntryRows {
   category: string;
-  purity: "K22" | "K18";
+  purity: PurityCode;
   weight: string;
   type: "IN" | "OUT";
   adjustment: boolean;
   reference: string;
 }
+
+const formatPurityBadge = (purity?: string) => {
+  switch (purity) {
+    case "K22": return "22K (916)";
+    case "K18": return "18K (750)";
+    case "K24": return "24K (999)";
+    case "S925": return "925 Silver";
+    case "S999": return "999 Silver";
+    default: return purity || "—";
+  }
+};
+
+const formatPurityShort = (purity?: string) => {
+  switch (purity) {
+    case "K22": return "22K";
+    case "K18": return "18K";
+    case "K24": return "24K";
+    case "S925": return "925";
+    case "S999": return "999";
+    default: return purity || "—";
+  }
+};
 
 const defaultEntry = (): EntryRows => ({
   category: '',
@@ -320,12 +344,12 @@ export default function InventoryPage() {
                             <Badge
                               variant="outline"
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                r?.purity === "K22"
+                                r?.purity?.startsWith("K")
                                   ? "bg-amber-50 text-amber-900 border-amber-200"
                                   : "bg-slate-100 text-slate-700 border-slate-200"
                               }`}
                             >
-                              {r?.purity === "K22" ? "22K (916)" : "18K (750)"}
+                              {formatPurityBadge(r?.purity)}
                             </Badge>
                           </div>
 
@@ -387,12 +411,12 @@ export default function InventoryPage() {
                                 <Badge
                                   variant="outline"
                                   className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                    r?.purity === "K22"
+                                    r?.purity?.startsWith("K")
                                       ? "bg-amber-50 text-amber-900 border-amber-200"
                                       : "bg-slate-100 text-slate-700 border-slate-200"
                                   }`}
                                 >
-                                  {r?.purity === "K22" ? "22K (916)" : "18K (750)"}
+                                  {formatPurityBadge(r?.purity)}
                                 </Badge>
                               </td>
                               <td className="px-4 py-2.5 text-right font-bold font-mono text-emerald-700 text-xs sm:text-sm">
@@ -515,7 +539,7 @@ export default function InventoryPage() {
                             {r?.category?.name || '—'}
                           </span>
                           <span className="text-[10px] font-bold text-slate-500">
-                            ({r?.purity === "K22" ? "22K" : "18K"})
+                            ({formatPurityShort(r?.purity)})
                           </span>
                         </div>
                         <span className={`font-black font-mono text-xs sm:text-sm ${
@@ -582,7 +606,7 @@ export default function InventoryPage() {
                             {r?.category?.name || '—'}
                           </td>
                           <td className="px-4 py-2.5 text-center text-xs font-bold text-slate-700">
-                            {r?.purity === "K22" ? "22K" : "18K"}
+                            {formatPurityShort(r?.purity)}
                           </td>
                           <td className="px-4 py-2.5 text-right font-black font-mono text-slate-900 text-xs sm:text-sm">
                             {(r?.weight || 0).toFixed(2)} g
@@ -676,44 +700,72 @@ export default function InventoryPage() {
               <Label className="text-[11px] sm:text-xs font-bold text-slate-800">Category *</Label>
               <select
                 value={entryForm.category}
-                onChange={(e) => setEntryForm(p => ({ ...p, category: e.target.value }))}
+                onChange={(e) => {
+                  const catId = e.target.value;
+                  const cat = categories?.find((c: any) => c.id === catId);
+                  const isSilver = cat?.metal === 'SILVER';
+                  setEntryForm(p => ({
+                    ...p,
+                    category: catId,
+                    purity: isSilver ? 'S999' : 'K22',
+                  }));
+                }}
                 className="h-8.5 sm:h-10 text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 sm:px-3 font-bold text-slate-900 focus:outline-none focus:border-slate-800 cursor-pointer"
                 required
               >
                 <option value=''>Select category</option>
                 {categories?.map((c: any) => (
-                  <option value={c.id} key={c.id}>{c.name}</option>
+                  <option value={c.id} key={c.id}>{c.name} ({c.metal})</option>
                 ))}
               </select>
             </div>
 
-            <div className="flex gap-2.5 sm:gap-4">
-              <div className="flex flex-col gap-1 sm:gap-1.5 w-1/2">
-                <Label className="text-[11px] sm:text-xs font-bold text-slate-800">Purity</Label>
-                <select
-                  value={entryForm.purity}
-                  className="h-8.5 sm:h-10 text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 sm:px-3 font-bold text-slate-900 focus:outline-none focus:border-slate-800 cursor-pointer"
-                  onChange={(e) => setEntryForm(p => ({ ...p, purity: e.target.value as "K22" | "K18" }))}
-                >
-                  <option value="K22">22K (916)</option>
-                  <option value="K18">18K (750)</option>
-                </select>
-              </div>
+            {(() => {
+              const selectedCategory = categories?.find((c: any) => c.id === entryForm.category);
+              const isSilverCategory = selectedCategory?.metal === 'SILVER';
 
-              {entryForm.adjustment && (
-                <div className="flex flex-col gap-1 sm:gap-1.5 w-1/2">
-                  <Label className="text-[11px] sm:text-xs font-bold text-slate-800">Movement Type</Label>
-                  <select
-                    value={entryForm.type}
-                    className="h-8.5 sm:h-10 text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 sm:px-3 font-bold text-slate-900 focus:outline-none focus:border-slate-800 cursor-pointer"
-                    onChange={(e) => setEntryForm(p => ({ ...p, type: e.target.value as "IN" | "OUT" }))}
-                  >
-                    <option value="IN">IN (+ Stock)</option>
-                    <option value="OUT">OUT (- Stock)</option>
-                  </select>
+              return (
+                <div className="flex gap-2.5 sm:gap-4">
+                  <div className="flex flex-col gap-1 sm:gap-1.5 w-1/2">
+                    <Label className="text-[11px] sm:text-xs font-bold text-slate-800">
+                      Purity {isSilverCategory ? '(Silver)' : '(Gold)'}
+                    </Label>
+                    <select
+                      value={entryForm.purity}
+                      className="h-8.5 sm:h-10 text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 sm:px-3 font-bold text-slate-900 focus:outline-none focus:border-slate-800 cursor-pointer"
+                      onChange={(e) => setEntryForm(p => ({ ...p, purity: e.target.value as PurityCode }))}
+                    >
+                      {isSilverCategory ? (
+                        <>
+                          <option value="S999">999 (Fine Silver)</option>
+                          <option value="S925">925 (Sterling Silver)</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value="K22">22K (916)</option>
+                          <option value="K18">18K (750)</option>
+                          <option value="K24">24K (999)</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  {entryForm.adjustment && (
+                    <div className="flex flex-col gap-1 sm:gap-1.5 w-1/2">
+                      <Label className="text-[11px] sm:text-xs font-bold text-slate-800">Movement Type</Label>
+                      <select
+                        value={entryForm.type}
+                        className="h-8.5 sm:h-10 text-xs sm:text-sm border border-slate-300 rounded-xl px-2.5 sm:px-3 font-bold text-slate-900 focus:outline-none focus:border-slate-800 cursor-pointer"
+                        onChange={(e) => setEntryForm(p => ({ ...p, type: e.target.value as "IN" | "OUT" }))}
+                      >
+                        <option value="IN">IN (+ Stock)</option>
+                        <option value="OUT">OUT (- Stock)</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
 
             <div className="flex flex-col gap-1 sm:gap-1.5">
               <Label className="text-[11px] sm:text-xs font-bold text-slate-800">Weight (g) *</Label>

@@ -60,7 +60,14 @@ export class CustomerService {
     async purchaseBills(cusId:string, shopId:string){
         
         return await this.prisma.bill.findMany({
-            where:{customer_id:cusId , shop_id:shopId},           
+            where:{customer_id:cusId , shop_id:shopId},
+            include: {
+                billItem: { include: { category: { select: { name: true } } } },
+                customer: true,
+                oldGoldEntry: true,
+                billPaymentsEntry: true,
+            },
+            orderBy: { created_at: 'desc' },
         })
     }
 

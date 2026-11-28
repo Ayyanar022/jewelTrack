@@ -753,6 +753,7 @@ import { Edit2, MapPin, Phone, Search, User, X, Loader2, Printer, Plus, History,
 import Link from "next/link";
 import { toast } from "sonner";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import BillTemplate from "@/components/app_component/BillTemplate";
 
 interface BillItem {
   item_name: string;
@@ -824,6 +825,7 @@ const NewBillPage = () => {
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [paidAmount, setPaidAmount] = useState('');
   const [isPrinting, setIsPrinting] = useState(false);
+  const [printingBill, setPrintingBill] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState('new');
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
@@ -926,6 +928,12 @@ const NewBillPage = () => {
     staleTime: 60 * 1000,
   });
 
+  const { data: shopProfile } = useQuery({
+    queryKey: ['shop-profile'],
+    queryFn: () => api.get('/settings/shop-profile').then((r) => r.data),
+    staleTime: Infinity,
+  });
+
   const isExpired = subscription?.is_expired;
 
   useEffect(() => {
@@ -956,25 +964,36 @@ const NewBillPage = () => {
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: any) => api.post('/bill', data),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       setIsPrinting(true);
-      const printWindow = window.open(`/print/${res.data.id}`, '_blank');
 
       queryClient.invalidateQueries({ queryKey: ['bills'] });
       queryClient.invalidateQueries({ queryKey: ['inventory_ledger'] });
+      queryClient.invalidateQueries({ queryKey: ['inventoryTotal'] });
       queryClient.invalidateQueries({ queryKey: ['customer-stats'] });
       queryClient.invalidateQueries({ queryKey: ['CustomerBill'] });
 
       toast.success(`Bill ${res.data.bill_number} created successfully!`);
       resetForm();
 
-      setTimeout(() => customerRef.current?.focus(), 500);
-      setTimeout(() => {
-        if (printWindow) {
-          printWindow.close();
+      try {
+        const billRes = await api.get(`/bill/${res.data.id}`);
+        if (billRes.data) {
+          setPrintingBill(billRes.data);
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              window.print();
+              setIsPrinting(false);
+            }, 150);
+          });
+        } else {
+          setIsPrinting(false);
         }
+      } catch {
         setIsPrinting(false);
-      }, 2000);
+      }
+
+      setTimeout(() => customerRef.current?.focus(), 500);
     },
     onError: (e: any) => {
       setError(e?.response?.data?.message || 'Something went wrong');
@@ -2111,34 +2130,15 @@ const handleTabChange = (tab: string) => {
       </TabsContent>
 
       <TabsContent value="history">
-       
-            {/* <div className="flex items-center gap-1 bg-gray-100 p-0.5 rounded-lg">
-            <button
-              onClick={() => setActiveTab('new')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
-                activeTab === 'new' 
-                  ? 'bg-white shadow-sm text-amber-700' 
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
-            >
-              <Plus size={15} />
-              New Bill
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
-                activeTab === 'history' 
-                  ? 'bg-white shadow-sm text-amber-700' 
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
-            >
-              <History size={15} />
-              History
-            </button>
-          </div> */}
         <BillHistory activeTab={activeTab} newBill={()=>setActiveTab('new')}  history={()=>setActiveTab('history')} />
       </TabsContent>
     </Tabs>
+
+    {printingBill && (
+      <div id="printable-bill-invoice" className="fixed -left-[9999px] top-0 print:static print:left-0 bg-white">
+        <BillTemplate data={printingBill} shop={shopProfile} />
+      </div>
+    )}
     </div>
   );
 };

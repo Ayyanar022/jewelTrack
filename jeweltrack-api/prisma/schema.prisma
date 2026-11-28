@@ -20,6 +20,8 @@ enum Purity {
   K22
   K18
   K24
+  S925
+  S999
 }
 
 enum Metal {
@@ -116,7 +118,7 @@ model Customer {
   shop       Shop     @relation(fields: [shop_id], references: [id])
   name       String 
   phone      String
-  village    String
+  village    String?
   address    String?
   created_at DateTime @default(now())
 
@@ -134,7 +136,7 @@ model Rate {
   rate_22k    Int 
   rate_18k    Int
   rate_999    Int?
-  rate_silver Int
+  rate_silver Float
   created_at  DateTime @default(now())
 }
 

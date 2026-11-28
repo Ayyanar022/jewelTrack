@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger"
-import {  IsInt, IsNotEmpty, IsNumber, IsOptional } from "class-validator"
+import { IsInt, IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator"
 
 
 
@@ -21,8 +21,9 @@ export class CreateRateDto{
 @IsOptional()
   rate_999? :number
 
-@ApiProperty({ example: 85 })
-@IsInt()
+@ApiProperty({ example: 99.5 })
+@IsNumber()
+@Min(0)
 @IsNotEmpty()
   rate_silver! :number
 }

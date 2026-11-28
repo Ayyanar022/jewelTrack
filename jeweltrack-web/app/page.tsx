@@ -355,7 +355,7 @@ export default function LandingPage() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const trialDays = trialPolicy?.trial_days || 14;
+  const trialDays = trialPolicy?.trial_days || 60;
   const trialPlanName = trialPolicy?.trial_plan || 'PRO';
 
   // Use dynamic plans or fall back gracefully

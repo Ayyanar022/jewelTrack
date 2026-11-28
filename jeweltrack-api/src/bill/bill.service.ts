@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Metal, Prisma, Purity } from '@prisma/client';
 import { CreateBillDto, OldGoldEntryDto } from './dto/craete-bill.dto';
 import { PrismaService } from 'src/common/prisma/prisma.service';
 import { SubscriptionService } from 'src/subscription/subscription.service';
@@ -115,7 +116,7 @@ export class BillService {
                         create : dto.oldJewelItem.map(item=>({
                             shop_id : shopId ,
                             item_name : item.item_name,
-                            purity :item.purity ,
+                            purity :item.purity || ((item.item_name || '').toUpperCase().includes('SILVER') ? '999' : '22K'),
                             weight :item.weight ,
                             rate  :item.rate,
                             amount :item.amount
@@ -136,7 +137,7 @@ export class BillService {
                     category_id: out.category_id,
                     type: "OUT",
                     weight: out.net_weight,
-                    purity: out.purity || null,
+                    purity: out.purity || (out.metal === 'SILVER' ? Purity.S999 : Purity.K22),
                     stockType: "OWN",
                     reference: "BILL",
                     reference_id: bill_number,
@@ -144,6 +145,76 @@ export class BillService {
                     created_at: billCreatedAt,
             }))
          })
+
+         // ledger in entry for old gold / silver received in exchange
+         const oldExchangeItems = (dto.oldJewelItem || []).filter((og) => Number(og.weight) > 0);
+         if (oldExchangeItems.length > 0) {
+            const categoryCache = new Map<Metal, string>();
+
+            const getOldExchangeCategoryId = async (metal: Metal): Promise<string> => {
+                const cached = categoryCache.get(metal);
+                if (cached) return cached;
+
+                const catName = metal === Metal.SILVER ? 'Old Silver' : 'Old Gold';
+                let category = await tx.jewelleryCategory.findFirst({
+                    where: {
+                        shop_id: shopId,
+                        metal,
+                        name: { equals: catName, mode: 'insensitive' },
+                    },
+                    select: { id: true },
+                });
+
+                if (!category) {
+                    category = await tx.jewelleryCategory.create({
+                        data: {
+                            shop_id: shopId,
+                            name: catName,
+                            metal,
+                        },
+                        select: { id: true },
+                    });
+                }
+
+                categoryCache.set(metal, category.id);
+                return category.id;
+            };
+
+            const normalizeOldMetalPurity = (rawPurity: string | undefined, isSilver: boolean): Purity => {
+                const p = (rawPurity || '').toUpperCase().trim();
+                if (isSilver) {
+                    if (p.includes('925') || p.includes('92.5') || p.includes('STERLING')) return Purity.S925;
+                    return Purity.S999;
+                }
+                if (p.includes('18') || p.includes('750')) return Purity.K18;
+                if (p.includes('24') || p.includes('999') || p.includes('FINE')) return Purity.K24;
+                return Purity.K22;
+            };
+
+            const stockInEntries: Prisma.InventoryStockEntryCreateManyInput[] = [];
+            for (const og of oldExchangeItems) {
+                const isSilver = (og.item_name || '').toUpperCase().includes('SILVER');
+                const metal = isSilver ? Metal.SILVER : Metal.GOLD;
+                const categoryId = await getOldExchangeCategoryId(metal);
+
+                stockInEntries.push({
+                    shop_id: shopId,
+                    category_id: categoryId,
+                    type: 'IN' as const,
+                    weight: Number(og.weight),
+                    purity: normalizeOldMetalPurity(og.purity, isSilver),
+                    stockType: 'OWN' as const,
+                    reference: 'BILL' as const,
+                    reference_id: bill_number,
+                    created_by_user_id: userId || null,
+                    created_at: billCreatedAt,
+                });
+            }
+
+            if (stockInEntries.length > 0) {
+                await tx.inventoryStockEntry.createMany({ data: stockInEntries });
+            }
+         }
 
          // Entry Payment 
          await tx.billPaymentsEntry.create({
